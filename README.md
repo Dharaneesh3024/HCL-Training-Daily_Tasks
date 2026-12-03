@@ -6,6 +6,11 @@ This repository contains my work completed as part of the HCLTech Java Full Stac
 
 It includes the daily tasks, practical exercises, assignments, and the project developed throughout the training.
 
+
+## Assignments
+
+The Assignments folder document the concepts practical activities completed for every module seperately.
+
 ## Daily Tasks
 
 The daily tasks document the concepts learned and practical activities completed during the training.
