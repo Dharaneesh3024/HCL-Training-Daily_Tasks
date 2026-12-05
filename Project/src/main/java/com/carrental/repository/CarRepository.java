@@ -18,5 +18,6 @@ public interface CarRepository extends JpaRepository<Car, Integer> {
 	Optional<Car> findByIdForUpdate(@Param("carId") int carId);
 	List<Car> findByBranchId(int branchId);
     List<Car> findByBranchIdAndAvailableTrue(int branchId);
+    boolean existsByBranchId(int branchId);
 
 }

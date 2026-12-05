@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.validation.FieldError;
 
@@ -20,6 +21,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CarNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String,String> handleCarNotFound(CarNotFoundException ex) {
+        return Map.of("message",ex.getMessage());
+    }
+    @ExceptionHandler(BranchNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String,String> handleBranchNotFound(BranchNotFoundException ex) {
         return Map.of("message",ex.getMessage());
     }
     @ExceptionHandler(RentalNotFoundException.class)
@@ -62,6 +68,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String,String> handleIllegalArgument(IllegalArgumentException ex) {
+    	return Map.of("message",ex.getMessage());
+    }
+    @ExceptionHandler(LicenseValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String,String> handleLicenseValidation(LicenseValidationException ex) {
+    	return Map.of("message",ex.getMessage());
+    }
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public Map<String,String> handleAccessDenied(AccessDeniedException ex) {
     	return Map.of("message",ex.getMessage());
     }
     @ExceptionHandler(Exception.class)

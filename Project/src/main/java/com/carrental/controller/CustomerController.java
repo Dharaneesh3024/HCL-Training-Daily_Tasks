@@ -10,8 +10,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.carrental.dto.LicenseVerificationRequest;
 import com.carrental.model.Customer;
 import com.carrental.service.CustomerService;
 
@@ -64,6 +67,29 @@ public class CustomerController {
 	    Customer updatedCustomer =
 	            customerService.updateMyProfile(customer);
 	    return ResponseEntity.ok(updatedCustomer);
+	}
+
+	@PostMapping("/api/customers/me/license")
+	@Operation(summary = "Upload driving licence document for my profile")
+	public ResponseEntity<Customer> uploadMyLicense(
+	        @RequestParam("file") MultipartFile file) {
+	    return ResponseEntity.ok(customerService.uploadMyLicense(file));
+	}
+
+	@PostMapping("/api/customers/{id}/license")
+	@Operation(summary = "Upload driving licence document for a customer")
+	public ResponseEntity<Customer> uploadCustomerLicense(
+	        @PathVariable int id,
+	        @RequestParam("file") MultipartFile file) {
+	    return ResponseEntity.ok(customerService.uploadLicenseForCustomer(id, file));
+	}
+
+	@PutMapping("/api/customers/{id}/verify-license")
+	@Operation(summary = "Verify or reject a customer's driving licence")
+	public ResponseEntity<Customer> verifyCustomerLicense(
+	        @PathVariable int id,
+	        @Valid @RequestBody LicenseVerificationRequest request) {
+	    return ResponseEntity.ok(customerService.verifyCustomerLicense(id, request));
 	}
 	
 }

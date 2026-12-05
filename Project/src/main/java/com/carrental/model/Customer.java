@@ -1,5 +1,6 @@
 package com.carrental.model;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -29,6 +30,13 @@ private String licenseNumber;
 
 	@NotNull(message = "Driving licence expiry date is mandatory")
 	private LocalDate licenseExpiryDate;
+
+	private String licenseVerificationStatus = "PENDING";
+	private String licenseDocumentPath;
+	private String licenseVerificationNotes;
+	private LocalDateTime licenseVerifiedAt;
+	private String licenseVerifiedBy;
+
 	public Customer() {
 	}
 	public Customer(int id, String name, String email, String phone) {
@@ -74,6 +82,36 @@ private String licenseNumber;
 	}
 	public void setLicenseExpiryDate(LocalDate licenseExpiryDate) {
 		this.licenseExpiryDate = licenseExpiryDate;
+	}
+	public String getLicenseVerificationStatus() {
+		return licenseVerificationStatus;
+	}
+	public void setLicenseVerificationStatus(String licenseVerificationStatus) {
+		this.licenseVerificationStatus = licenseVerificationStatus;
+	}
+	public String getLicenseDocumentPath() {
+		return licenseDocumentPath;
+	}
+	public void setLicenseDocumentPath(String licenseDocumentPath) {
+		this.licenseDocumentPath = licenseDocumentPath;
+	}
+	public String getLicenseVerificationNotes() {
+		return licenseVerificationNotes;
+	}
+	public void setLicenseVerificationNotes(String licenseVerificationNotes) {
+		this.licenseVerificationNotes = licenseVerificationNotes;
+	}
+	public LocalDateTime getLicenseVerifiedAt() {
+		return licenseVerifiedAt;
+	}
+	public void setLicenseVerifiedAt(LocalDateTime licenseVerifiedAt) {
+		this.licenseVerifiedAt = licenseVerifiedAt;
+	}
+	public String getLicenseVerifiedBy() {
+		return licenseVerifiedBy;
+	}
+	public void setLicenseVerifiedBy(String licenseVerifiedBy) {
+		this.licenseVerifiedBy = licenseVerifiedBy;
 	}
 	@Override
 	public String toString() {

@@ -25,7 +25,7 @@ public class MaintenanceController {
 
     @PostMapping
     public Maintenance scheduleMaintenance(
-            @RequestBody MaintenanceRequest request) {
+            @Valid @RequestBody MaintenanceRequest request) {
         return maintenanceService.scheduleMaintenance(request);
     }
     

@@ -5,16 +5,20 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.carrental.exception.BranchNotFoundException;
 import com.carrental.model.Branch;
 import com.carrental.repository.BranchRepository;
+import com.carrental.repository.CarRepository;
 
 @Service
 public class BranchService {
 
     private final BranchRepository branchRepository;
+    private final CarRepository carRepository;
 
-    public BranchService(BranchRepository branchRepository) {
+    public BranchService(BranchRepository branchRepository, CarRepository carRepository) {
         this.branchRepository = branchRepository;
+        this.carRepository = carRepository;
     }
 
     public Branch addBranch(Branch branch) {
@@ -28,7 +32,7 @@ public class BranchService {
     public Branch getBranchById(int id) {
         return branchRepository.findById(id)
                 .orElseThrow(() ->
-                    new IllegalArgumentException("Branch not found with id: " + id));
+                    new BranchNotFoundException("Branch not found with id: " + id));
     }
 
     public Branch updateBranch(int id, Branch updatedBranch) {
@@ -46,6 +50,9 @@ public class BranchService {
 
     public void deleteBranch(int id) {
         Branch branch = getBranchById(id);
+        if (carRepository.existsByBranchId(id)) {
+            throw new IllegalArgumentException("Branch has assigned cars and cannot be deleted");
+        }
         branchRepository.delete(branch);
     }
 }

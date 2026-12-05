@@ -23,7 +23,13 @@ public class Maintenance {
 	private LocalDate startDate;
 	private LocalDate endDate;
 	private String description;
-	
+
+	public int getId() {
+		return id;
+	}
+	public void setId(int id) {
+		this.id = id;
+	}
 	public Car getCar() {
 		return car;
 	}
