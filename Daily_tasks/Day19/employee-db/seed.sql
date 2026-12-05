@@ -1,0 +1,41 @@
+USE company_db;
+
+INSERT INTO departments (dept_id, dept_name, location) VALUES
+(1, 'Engineering',     'Chennai'),
+(2, 'Human Resources', 'Coimbatore'),
+(3, 'Finance',         'Chennai'),
+(4, 'Marketing',       'Bengaluru'),
+(5, 'Operations',      'Madurai'),
+(6, 'Research',        'Hyderabad');
+
+INSERT INTO employees (emp_id, first_name, last_name, email, dept_id, manager_id, salary, hire_date, is_active) VALUES
+(1,  'Arun',     'Kumar',        'arun.kumar@company.com',        1,    NULL, 140000.00, '2015-03-12', TRUE),
+(2,  'Anitha',   'Ravi',         'anitha.ravi@company.com',       2,    NULL,  95000.00, '2016-07-01', TRUE),
+(3,  'Karthik',  'Subramanian',  'karthik.s@company.com',         3,    NULL, 120000.00, '2014-11-20', TRUE),
+(4,  'Divya',    'Nair',         'divya.nair@company.com',        4,    NULL, 105000.00, '2017-02-15', TRUE),
+(5,  'Suresh',   'Babu',         'suresh.babu@company.com',       5,    NULL,  98000.00, '2016-09-05', TRUE),
+(6,  'Meena',    'Lakshmi',      'meena.lakshmi@company.com',     1,    1,     85000.00, '2018-01-10', TRUE),
+(7,  'Ravi',     'Shankar',      'ravi.shankar@company.com',      1,    1,     78000.00, '2019-06-17', TRUE),
+(8,  'Priya',    'Dharshini',    'priya.d@company.com',           1,    1,     72000.00, '2020-08-03', TRUE),
+(9,  'Naveen',   'Raj',          'naveen.raj@company.com',        1,    6,     64000.00, '2021-04-26', TRUE),
+(10, 'Ashwin',   'Kumar',        'ashwin.kumar@company.com',      1,    6,     58000.00, '2022-01-31', TRUE),
+(11, 'Sneha',    'Iyer',         'sneha.iyer@company.com',        2,    2,     52000.00, '2019-10-14', TRUE),
+(12, 'Aravind',  'Pillai',       'aravind.p@company.com',         2,    2,     47000.00, '2021-12-09', FALSE),
+(13, 'Lakshmi',  'Priya',        'lakshmi.priya@company.com',     3,    3,     82000.00, '2018-05-22', TRUE),
+(14, 'Vikram',   'Singh',        'vikram.singh@company.com',      3,    3,     76000.00, '2019-03-11', TRUE),
+(15, 'Anjali',   'Menon',        'anjali.menon@company.com',      3,    13,    61000.00, '2020-11-30', TRUE),
+(16, 'Manoj',    'Kumar',        'manoj.kumar@company.com',       4,    4,     69000.00, '2018-07-19', TRUE),
+(17, 'Deepa',    'Rani',         'deepa.rani@company.com',        4,    4,     54000.00, '2021-02-08', TRUE),
+(18, 'Abdul',    'Rahman',       'abdul.rahman@company.com',      4,    16,    49000.00, '2022-06-13', TRUE),
+(19, 'Harini',   'Sekar',        'harini.sekar@company.com',      5,    5,     56000.00, '2019-09-23', TRUE),
+(20, 'Gokul',    'Raj',          'gokul.raj@company.com',         5,    5,     43000.00, '2022-03-07', TRUE),
+(21, 'Pooja',    'Mehta',        'pooja.mehta@company.com',       5,    19,    38000.00, '2023-01-16', TRUE),
+(22, 'Rahul',    'Dev',          'rahul.dev@company.com',         1,    1,     91000.00, '2017-08-28', TRUE),
+(23, 'Swathi',   'Reddy',        'swathi.reddy@company.com',      1,    22,    67000.00, '2020-05-04', TRUE),
+(24, 'Aditya',   'Varma',        'aditya.varma@company.com',      1,    22,    33000.00, '2024-02-19', TRUE),
+(25, 'Nithya',   'Sri',          'nithya.sri@company.com',        2,    2,     36000.00, '2023-07-10', TRUE),
+(26, 'Bala',     'Murugan',      'bala.murugan@company.com',      5,    19,    31000.00, '2024-05-06', TRUE),
+(27, 'Yamini',   'Devi',         'yamini.devi@company.com',       4,    16,    29000.00, '2024-08-12', TRUE),
+(28, 'Ganesh',   'Prabhu',       'ganesh.prabhu@company.com',     NULL, NULL,  45000.00, '2023-10-02', TRUE),
+(29, 'Kavya',    'Sharma',       'kavya.sharma@company.com',      NULL, NULL,  41000.00, '2024-01-22', TRUE),
+(30, 'Mohan',    'Das',          'mohan.das@company.com',         3,    13,    27000.00, '2024-09-30', FALSE);
