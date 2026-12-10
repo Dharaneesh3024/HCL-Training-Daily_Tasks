@@ -1,0 +1,21 @@
+
+# Maven
+target/
+
+# Compiled Java files
+*.class
+out/
+
+# VS Code
+.vscode/
+.classpath
+.project
+.settings/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
