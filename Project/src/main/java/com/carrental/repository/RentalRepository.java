@@ -4,6 +4,8 @@ package com.carrental.repository;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,6 +20,8 @@ public interface RentalRepository extends JpaRepository<Rental, Integer> {
 
     // Find all rentals belonging to a customer using email
     List<Rental> findByCustomer_Email(String email);
+
+    Page<Rental> findByCustomer_Email(String email, Pageable pageable);
 
     @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END " +
            "FROM Rental r " +

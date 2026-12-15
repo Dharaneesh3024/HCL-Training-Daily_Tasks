@@ -7,6 +7,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -258,8 +260,16 @@ public class RentalService {
         return rentalRepository.findAll();
     }
 
+    public Page<Rental> getAllRentals(Pageable pageable) {
+        return rentalRepository.findAll(pageable);
+    }
+
     public List<Rental> getMyRentals() {
         return rentalRepository.findByCustomer_Email(getLoggedInEmail());
+    }
+
+    public Page<Rental> getMyRentals(Pageable pageable) {
+        return rentalRepository.findByCustomer_Email(getLoggedInEmail(), pageable);
     }
 
     private long calculateBookedDays(List<Rental> rentals, LocalDate startDate, LocalDate endDate) {

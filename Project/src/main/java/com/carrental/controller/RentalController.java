@@ -2,7 +2,9 @@ package com.carrental.controller;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,6 +23,7 @@ import com.carrental.model.Rental;
 import com.carrental.model.RentalRequest;
 import com.carrental.model.RentalReturnRequest;
 import com.carrental.service.RentalService;
+import com.carrental.util.PaginationUtils;
 
 import jakarta.validation.Valid;
 
@@ -36,6 +39,18 @@ public class RentalController {
     @GetMapping("/api/rentals")
     public List<Rental> getAllRentals() {
         return rentalService.getAllRentals();
+    }
+
+    @GetMapping("/api/rentals/paged")
+    public ResponseEntity<Page<Rental>> getAllRentalsPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
+        return ResponseEntity.ok(rentalService.getAllRentals(
+                PaginationUtils.createPageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "startDate", "endDate", "status", "totalAmount"))));
     }
 
     @PostMapping("/api/rentals")
@@ -108,6 +123,18 @@ public class RentalController {
     @GetMapping("/api/rentals/my")
     public List<Rental> getMyRentals() {
         return rentalService.getMyRentals();
+    }
+
+    @GetMapping("/api/rentals/my/paged")
+    public ResponseEntity<Page<Rental>> getMyRentalsPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
+        return ResponseEntity.ok(rentalService.getMyRentals(
+                PaginationUtils.createPageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "startDate", "endDate", "status", "totalAmount"))));
     }
 
     @PutMapping("/api/rentals/{id}/cancel")

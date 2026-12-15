@@ -3,6 +3,8 @@ package com.carrental.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.carrental.exception.BranchNotFoundException;
@@ -27,6 +29,10 @@ public class BranchService {
 
     public List<Branch> getAllBranches() {
         return branchRepository.findAll();
+    }
+
+    public Page<Branch> getAllBranches(Pageable pageable) {
+        return branchRepository.findAll(pageable);
     }
 
     public Branch getBranchById(int id) {

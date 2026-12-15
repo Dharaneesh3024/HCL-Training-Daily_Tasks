@@ -66,7 +66,7 @@ public class SecurityConfig {
                     .hasRole("ADMIN")
 
                 // Rental management
-                .requestMatchers(HttpMethod.GET, "/api/rentals")
+                .requestMatchers(HttpMethod.GET, "/api/rentals", "/api/rentals/paged")
                     .hasAnyRole("ADMIN", "STAFF")
                 .requestMatchers(HttpMethod.POST, "/api/rentals")
                     .authenticated()
@@ -98,7 +98,7 @@ public class SecurityConfig {
                 // Admin-only customer management
                 .requestMatchers(HttpMethod.POST, "/api/customers")
                     .hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/customers")
+                .requestMatchers(HttpMethod.GET, "/api/customers", "/api/customers/paged")
                     .hasAnyRole("ADMIN", "STAFF")
                 .requestMatchers(HttpMethod.GET, "/api/customers/*")
                     .hasAnyRole("ADMIN", "STAFF")

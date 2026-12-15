@@ -1,7 +1,9 @@
 package com.carrental.controller;
 
 import java.util.List;
+import java.util.Set;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import com.carrental.dto.MaintenanceRequest;
 import com.carrental.model.Maintenance;
 import com.carrental.service.MaintenanceService;
+import com.carrental.util.PaginationUtils;
 
 import jakarta.validation.Valid;
 
@@ -32,6 +35,18 @@ public class MaintenanceController {
     @GetMapping()
     public List<Maintenance> getAllMaintenance(){
     	return maintenanceService.getAllMaintenance();
+    }
+
+    @GetMapping("/paged")
+    public ResponseEntity<Page<Maintenance>> getMaintenancePaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
+        return ResponseEntity.ok(maintenanceService.getAllMaintenance(
+                PaginationUtils.createPageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "startDate", "endDate"))));
     }
     
     @GetMapping("/{id}")

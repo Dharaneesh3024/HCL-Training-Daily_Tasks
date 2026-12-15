@@ -13,6 +13,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -42,6 +45,7 @@ import com.carrental.service.CarService;
 import com.carrental.service.CustomerService;
 import com.carrental.service.MaintenanceService;
 import com.carrental.service.RentalService;
+import com.carrental.util.PaginationUtils;
 
 public class CarRentalVerificationTest {
 
@@ -131,7 +135,15 @@ public class CarRentalVerificationTest {
                     }
                     case "findById", "findByIdForUpdate" -> Optional.ofNullable(cars.get((Integer) mArgs[0]));
                     case "existsById" -> cars.containsKey((Integer) mArgs[0]);
-                    case "findAll" -> new ArrayList<>(cars.values());
+                    case "findAll" -> {
+                        if (mArgs != null && mArgs.length == 1 && mArgs[0] instanceof Pageable pageable) {
+                            List<Car> all = new ArrayList<>(cars.values());
+                            int start = (int) Math.min(pageable.getOffset(), all.size());
+                            int end = Math.min(start + pageable.getPageSize(), all.size());
+                            yield new PageImpl<>(all.subList(start, end), pageable, all.size());
+                        }
+                        yield new ArrayList<>(cars.values());
+                    }
                     case "findByBranchId" -> {
                         int bid = (Integer) mArgs[0];
                         yield cars.values().stream()
@@ -381,6 +393,23 @@ public class CarRentalVerificationTest {
         BranchUtilisationReport b1Report = rentalService.getBranchUtilisationReport(b1.getId(), s1, e1.plusDays(3));
         assertEquals(50.0, b1Report.getAverageUtilisationPercentage(), "Branch 1 utilisation (3/6 days = 50%)");
         assertEquals(875.0, b1Report.getTotalRevenue(), "Branch 1 revenue");
+
+        // Pagination checks
+        Pageable carPageable = PaginationUtils.createPageable(
+                0, 1, "brand", "asc", java.util.Set.of("id", "brand", "model", "pricePerDay", "available"));
+        Page<Car> pagedCars = carService.getAllCars(carPageable);
+        assertTrue(pagedCars.getContent().size() == 1, "Paged cars size = 1");
+        assertTrue(pagedCars.getTotalElements() == 2, "Paged cars totalElements = 2");
+        assertTrue(pagedCars.getTotalPages() == 2, "Paged cars totalPages = 2");
+        assertThrows(IllegalArgumentException.class,
+                () -> PaginationUtils.createPageable(-1, 10, "id", "asc", java.util.Set.of("id")),
+                "Negative page rejected");
+        assertThrows(IllegalArgumentException.class,
+                () -> PaginationUtils.createPageable(0, 101, "id", "asc", java.util.Set.of("id")),
+                "Oversized page rejected");
+        assertThrows(IllegalArgumentException.class,
+                () -> PaginationUtils.createPageable(0, 10, "invalidField", "asc", java.util.Set.of("id")),
+                "Invalid sortBy rejected");
 
         System.out.println("ALL FR1-FR8 VERIFICATION CHECKS PASSED!");
     }

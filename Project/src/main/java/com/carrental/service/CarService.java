@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.carrental.exception.BranchNotFoundException;
@@ -96,6 +98,10 @@ public class CarService {
 
     public List<Car> getAllCars() {
         return carRepository.findAll();
+    }
+
+    public Page<Car> getAllCars(Pageable pageable) {
+        return carRepository.findAll(pageable);
     }
 
     public void removeCar(int id) {

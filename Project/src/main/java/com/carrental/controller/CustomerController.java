@@ -1,7 +1,9 @@
 package com.carrental.controller;
 
 import java.util.List;
+import java.util.Set;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.carrental.dto.LicenseVerificationRequest;
 import com.carrental.model.Customer;
 import com.carrental.service.CustomerService;
+import com.carrental.util.PaginationUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -41,6 +44,19 @@ public class CustomerController {
 	public List<Customer> getCustomers() {
 		return customerService.getCustomers();
 		}
+
+	@GetMapping("/api/customers/paged")
+	@Operation(summary = "Get paginated customers")
+	public ResponseEntity<Page<Customer>> getCustomersPaged(
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size,
+			@RequestParam(defaultValue = "id") String sortBy,
+			@RequestParam(defaultValue = "asc") String direction) {
+		return ResponseEntity.ok(customerService.getCustomers(
+				PaginationUtils.createPageable(
+						page, size, sortBy, direction,
+						Set.of("id", "name", "email", "licenseExpiryDate", "licenseVerificationStatus"))));
+	}
 	
 	@GetMapping("/api/customers/{id}")
 	public ResponseEntity<Customer> getCustomer(@PathVariable int id){

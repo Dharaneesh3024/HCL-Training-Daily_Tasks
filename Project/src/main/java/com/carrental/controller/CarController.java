@@ -2,7 +2,9 @@ package com.carrental.controller;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.carrental.model.Car;
 import com.carrental.service.CarService;
+import com.carrental.util.PaginationUtils;
 
 import jakarta.validation.Valid;
 
@@ -31,6 +34,18 @@ public class CarController {
     @GetMapping("/api/cars")
     public List<Car> getCars() {
         return carService.getAllCars();
+    }
+
+    @GetMapping("/api/cars/paged")
+    public ResponseEntity<Page<Car>> getCarsPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+        return ResponseEntity.ok(carService.getAllCars(
+                PaginationUtils.createPageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "brand", "model", "pricePerDay", "available"))));
     }
 
     @GetMapping("/api/cars/{id}")
