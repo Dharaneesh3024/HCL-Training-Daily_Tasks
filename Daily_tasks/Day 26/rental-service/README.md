@@ -19,12 +19,17 @@ First domain service for the car rental project, built with Spring Boot 3.3.5 an
         controller   VehicleController
         service      VehicleService
         repository   VehicleRepository
+        mapper       VehicleMapper
+        dto          VehicleRequest, VehicleResponse
         model        Vehicle
 
     src/main/resources
         application.yml
         application-dev.yml
         application-prod.yml
+
+    postman
+        rental-service.postman_collection.json
 
 ## Externalised Settings
 
@@ -49,15 +54,22 @@ The default active profile is dev. Use --spring.profiles.active=prod or SPRING_P
 
 ## Endpoints
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | /api/vehicles | Active vehicles |
-| GET | /api/vehicles/{id} | One vehicle |
-| GET | /api/vehicles/{id}/quote?days=n | Rental amount and late fee per day |
-| GET | /api/settings | Active profiles and bound rental settings |
-| GET | /actuator/health | Health status |
+| Method | URL | Description | Status codes |
+|--------|-----|-------------|--------------|
+| GET | /api/v1/vehicles | Active vehicles, optional query category, branch | 200 |
+| GET | /api/v1/vehicles/{id} | One vehicle | 200, 404 |
+| POST | /api/v1/vehicles | Create a vehicle, Location header returned | 201, 400, 409 |
+| PUT | /api/v1/vehicles/{id} | Replace a vehicle | 200, 400, 404, 409 |
+| DELETE | /api/v1/vehicles/{id} | Delete a vehicle | 204, 404 |
+| GET | /api/v1/vehicles/{id}/quote?days=n | Rental amount and late fee per day | 200, 400, 404 |
+| GET | /api/v1/settings | Active profiles and bound rental settings | 200 |
+| GET | /actuator/health | Health status | 200 |
 
-Errors are returned as problem details: 404 for an unknown vehicle, 400 for a booking length outside the profile limit.
+Vehicles are held in memory and five are loaded at startup. A repeated plate returns 409 and a booking length outside the profile limit returns 400.
+
+## Postman Collection
+
+postman/rental-service.postman_collection.json holds 15 requests with a status code test on each. The create request stores the new id from the Location header for the update and delete requests. The baseUrl variable is http://localhost:8080.
 
 ## Auto-configuration Report
 
@@ -65,5 +77,5 @@ Start the application with the --debug flag to print the conditions evaluation r
 
 ## Git
 
-Branch: day-26-spring-boot-fundamentals
-Commit: day-26: spring-boot-fundamentals
+Branch: day-28-restful-api-development
+Commit: day-28: restful-api-development

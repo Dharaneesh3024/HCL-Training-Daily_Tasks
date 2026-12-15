@@ -1,6 +1,9 @@
 package com.dharan.rentalservice.service;
 
 import com.dharan.rentalservice.config.RentalProperties;
+import com.dharan.rentalservice.dto.VehicleRequest;
+import com.dharan.rentalservice.dto.VehicleResponse;
+import com.dharan.rentalservice.mapper.VehicleMapper;
 import com.dharan.rentalservice.model.Vehicle;
 import com.dharan.rentalservice.repository.VehicleRepository;
 import java.math.BigDecimal;
@@ -23,13 +26,33 @@ public class VehicleService {
         this.properties = properties;
     }
 
-    public List<Vehicle> listVehicles() {
-        return repository.findAll().stream().filter(Vehicle::active).toList();
+    public List<VehicleResponse> list(String category, String branch) {
+        return repository.findAll().stream()
+                .filter(Vehicle::active)
+                .filter(v -> category == null || v.category().equalsIgnoreCase(category))
+                .filter(v -> branch == null || v.branch().equalsIgnoreCase(branch))
+                .map(VehicleMapper::toResponse)
+                .toList();
     }
 
-    public Vehicle getVehicle(int id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No vehicle with id " + id));
+    public VehicleResponse get(int id) {
+        return VehicleMapper.toResponse(find(id));
+    }
+
+    public VehicleResponse create(VehicleRequest request) {
+        ensurePlateFree(request.plate(), 0);
+        return VehicleMapper.toResponse(repository.save(VehicleMapper.toEntity(repository.nextId(), request)));
+    }
+
+    public VehicleResponse update(int id, VehicleRequest request) {
+        find(id);
+        ensurePlateFree(request.plate(), id);
+        return VehicleMapper.toResponse(repository.save(VehicleMapper.toEntity(id, request)));
+    }
+
+    public void delete(int id) {
+        find(id);
+        repository.deleteById(id);
     }
 
     public Quote quote(int id, int days) {
@@ -37,8 +60,19 @@ public class VehicleService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose 1 to " + properties.maxBookingDays()
                     + " days or contact " + properties.supportEmail());
         }
-        Vehicle vehicle = getVehicle(id);
+        Vehicle vehicle = find(id);
         return new Quote(id, days, vehicle.dailyRate().multiply(BigDecimal.valueOf(days)),
                 vehicle.dailyRate().multiply(BigDecimal.valueOf(properties.lateFeeFactor())));
+    }
+
+    private Vehicle find(int id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No vehicle with id " + id));
+    }
+
+    private void ensurePlateFree(String plate, int ownId) {
+        if (repository.plateTaken(plate, ownId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Plate " + plate + " already exists");
+        }
     }
 }
