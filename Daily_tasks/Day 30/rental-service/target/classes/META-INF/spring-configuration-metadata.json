@@ -1,0 +1,29 @@
+{
+  "groups": [
+    {
+      "name": "rental",
+      "type": "com.dharan.rentalservice.config.RentalProperties",
+      "sourceType": "com.dharan.rentalservice.config.RentalProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "rental.late-fee-factor",
+      "type": "java.lang.Double",
+      "sourceType": "com.dharan.rentalservice.config.RentalProperties",
+      "defaultValue": 0
+    },
+    {
+      "name": "rental.max-booking-days",
+      "type": "java.lang.Integer",
+      "sourceType": "com.dharan.rentalservice.config.RentalProperties",
+      "defaultValue": 0
+    },
+    {
+      "name": "rental.support-email",
+      "type": "java.lang.String",
+      "sourceType": "com.dharan.rentalservice.config.RentalProperties"
+    }
+  ],
+  "hints": []
+}

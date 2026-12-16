@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: rental-service
+  profiles:
+    active: dev
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+info:
+  app:
+    name: Car Rental Service
+    description: Vehicle catalogue and rental quotes
