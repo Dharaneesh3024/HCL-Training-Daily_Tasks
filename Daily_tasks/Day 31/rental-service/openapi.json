@@ -1,0 +1,943 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Rental Service API",
+    "description": "Vehicle catalogue, rental quotes and maintenance blocks for the car rental project. Errors are returned as problem details (application/problem+json).",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Maintenance blocks",
+      "description": "Dates when a vehicle is taken out of service"
+    }
+  ],
+  "paths": {
+    "/api/v1/vehicles/{id}": {
+      "get": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Get one vehicle",
+        "description": "Also returns inactive vehicles.",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Vehicle id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "200": {
+            "description": "The vehicle",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Replace a vehicle",
+        "description": "All fields are required and replace the stored values.",
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Vehicle id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 6
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "200": {
+            "description": "The updated vehicle",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Delete a vehicle",
+        "operationId": "delete_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Vehicle id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 6
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Vehicle deleted, no body"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Change part of a vehicle",
+        "description": "Only the fields sent are changed, the rest stay as they are.",
+        "operationId": "patch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Vehicle id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 6
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehiclePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "200": {
+            "description": "The updated vehicle",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles": {
+      "get": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "List vehicles",
+        "description": "Active vehicles only, narrowed by category and branch (ignoring case).",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Vehicle category",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "SUV"
+          },
+          {
+            "name": "branch",
+            "in": "query",
+            "description": "Branch name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Chennai"
+          }
+        ],
+        "responses": {
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "200": {
+            "description": "Vehicles that match the filters",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VehicleResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Create a vehicle",
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Vehicle created",
+            "headers": {
+              "Location": {
+                "description": "URL of the new vehicle",
+                "style": "simple",
+                "schema": {
+                  "type": "string",
+                  "example": "/api/v1/vehicles/6"
+                }
+              }
+            },
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicleId}/maintenance-blocks": {
+      "get": {
+        "tags": [
+          "Maintenance blocks"
+        ],
+        "summary": "List maintenance blocks of a vehicle",
+        "operationId": "list_1",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "description": "Vehicle id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "200": {
+            "description": "Blocks sorted by start date",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MaintenanceBlockResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Maintenance blocks"
+        ],
+        "summary": "Block a vehicle for maintenance",
+        "operationId": "create_1",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "description": "Vehicle id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceBlockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "201": {
+            "description": "Block created",
+            "headers": {
+              "Location": {
+                "description": "URL of the new block",
+                "style": "simple",
+                "schema": {
+                  "type": "string",
+                  "example": "/api/v1/vehicles/1/maintenance-blocks/1"
+                }
+              }
+            },
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceBlockResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{id}/quote": {
+      "get": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Quote a rental",
+        "description": "Rental amount for the number of days, limited by the max booking days of the active profile.",
+        "operationId": "quote",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Vehicle id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "description": "Number of days",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 3
+          }
+        ],
+        "responses": {
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "200": {
+            "description": "The quote",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Show active settings",
+        "description": "Active profiles and the rental settings bound from the profile file.",
+        "operationId": "settings",
+        "responses": {
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "200": {
+            "description": "Profiles and settings",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "dev": {
+                    "description": "dev",
+                    "value": {
+                      "activeProfiles": [
+                        "dev"
+                      ],
+                      "rental": {
+                        "maxBookingDays": 7,
+                        "lateFeeFactor": 1,
+                        "supportEmail": "dev-support@localhost"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicleId}/maintenance-blocks/{blockId}": {
+      "delete": {
+        "tags": [
+          "Maintenance blocks"
+        ],
+        "summary": "Remove a maintenance block",
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "description": "Vehicle id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          },
+          {
+            "name": "blockId",
+            "in": "path",
+            "description": "Block id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "204": {
+            "description": "Block removed, no body"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VehicleRequest": {
+        "required": [
+          "branch",
+          "category",
+          "dailyRate",
+          "model",
+          "plate"
+        ],
+        "type": "object",
+        "properties": {
+          "plate": {
+            "type": "string",
+            "description": "Registration plate",
+            "example": "TN09ZZ0001"
+          },
+          "model": {
+            "maxLength": 60,
+            "minLength": 0,
+            "type": "string",
+            "description": "Model name",
+            "example": "Tata Nexon"
+          },
+          "category": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string",
+            "description": "Hatchback, Sedan, SUV and so on",
+            "example": "SUV"
+          },
+          "branch": {
+            "maxLength": 40,
+            "minLength": 0,
+            "type": "string",
+            "description": "Branch the vehicle belongs to",
+            "example": "Chennai"
+          },
+          "dailyRate": {
+            "maximum": 100000,
+            "exclusiveMaximum": false,
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "type": "number",
+            "description": "Rate per day in rupees",
+            "example": 2800
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Inactive vehicles are hidden from the list",
+            "example": true
+          }
+        }
+      },
+      "VehicleResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "example": 6
+          },
+          "plate": {
+            "type": "string",
+            "example": "TN09ZZ0001"
+          },
+          "model": {
+            "type": "string",
+            "example": "Tata Nexon"
+          },
+          "category": {
+            "type": "string",
+            "example": "SUV"
+          },
+          "branch": {
+            "type": "string",
+            "example": "Chennai"
+          },
+          "dailyRate": {
+            "type": "number",
+            "example": 2800
+          },
+          "active": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "MaintenanceBlockRequest": {
+        "required": [
+          "endDate",
+          "reason",
+          "startDate"
+        ],
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "First day of maintenance",
+            "format": "date",
+            "example": "2026-12-20"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Last day of maintenance, not before the start",
+            "format": "date",
+            "example": "2026-12-22"
+          },
+          "reason": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string",
+            "description": "Why the vehicle is blocked",
+            "example": "Service"
+          }
+        }
+      },
+      "MaintenanceBlockResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "vehicleId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-20"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-22"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Service"
+          }
+        }
+      },
+      "VehiclePatch": {
+        "type": "object",
+        "properties": {
+          "plate": {
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "New plate",
+            "example": "TN09ZZ0002"
+          },
+          "model": {
+            "maxLength": 60,
+            "minLength": 0,
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "New model",
+            "example": "Tata Punch"
+          },
+          "category": {
+            "maxLength": 30,
+            "minLength": 0,
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "New category",
+            "example": "SUV"
+          },
+          "branch": {
+            "maxLength": 40,
+            "minLength": 0,
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "New branch",
+            "example": "Madurai"
+          },
+          "dailyRate": {
+            "maximum": 100000,
+            "exclusiveMaximum": false,
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "type": "number",
+            "description": "New daily rate",
+            "example": 3100
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Show or hide the vehicle",
+            "example": false
+          }
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "days": {
+            "type": "integer",
+            "format": "int32",
+            "example": 3
+          },
+          "rentalAmount": {
+            "type": "number",
+            "description": "Daily rate times days",
+            "example": 5400
+          },
+          "lateFeePerDay": {
+            "type": "number",
+            "description": "Daily rate times the late fee factor of the active profile",
+            "example": 1800
+          }
+        }
+      }
+    },
+    "responses": {
+      "ValidationFailed": {
+        "description": "Validation failed or the body could not be read",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "Invalid field": {
+                "value": {
+                  "type": "about:blank",
+                  "title": "Validation failed",
+                  "status": 400,
+                  "detail": "Request has 1 invalid field(s)",
+                  "instance": "/api/v1/vehicles",
+                  "errors": [
+                    {
+                      "message": "must look like TN01AB1234",
+                      "field": "plate"
+                    }
+                  ]
+                }
+              },
+              "Malformed body": {
+                "value": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "Failed to read request",
+                  "instance": "/api/v1/vehicles"
+                }
+              }
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "A path or query value is missing, has the wrong type or breaks a limit",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "Wrong type": {
+                "value": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "Failed to convert 'id' with value: 'abc'",
+                  "instance": "/api/v1/vehicles/abc"
+                }
+              },
+              "Booking too long": {
+                "value": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "Choose 1 to 7 days or contact dev-support@localhost",
+                  "instance": "/api/v1/vehicles/1/quote"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "Missing vehicle": {
+                "value": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "No vehicle with id 99",
+                  "instance": "/api/v1/vehicles/99"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "The request conflicts with existing data",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "Duplicate plate": {
+                "value": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Plate TN01AA1000 already exists",
+                  "instance": "/api/v1/vehicles"
+                }
+              },
+              "Overlapping block": {
+                "value": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Dates overlap an existing maintenance block",
+                  "instance": "/api/v1/vehicles/1/maintenance-blocks"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "The data is valid but breaks a business rule",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "End before start": {
+                "value": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "End date is before start date",
+                  "instance": "/api/v1/vehicles/1/maintenance-blocks"
+                }
+              }
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Unexpected server error",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "Unexpected": {
+                "value": {
+                  "type": "about:blank",
+                  "title": "Internal server error",
+                  "status": 500,
+                  "detail": "Something went wrong on the server",
+                  "instance": "/api/v1/vehicles"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

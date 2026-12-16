@@ -1,0 +1,105 @@
+package com.dharan.rentalservice;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+class VehicleControllerTest {
+
+    @Autowired
+    private MockMvc mvc;
+
+    @Test
+    void listsOnlyActiveVehicles() throws Exception {
+        mvc.perform(get("/api/v1/vehicles")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(4));
+    }
+
+    @Test
+    void filtersByCategory() throws Exception {
+        mvc.perform(get("/api/v1/vehicles").param("category", "SUV"))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void createReturns201WithLocation() throws Exception {
+        String body = "{\"plate\":\"TN09ZZ0001\",\"model\":\"Tata Nexon\",\"category\":\"SUV\",\"branch\":\"Chennai\",\"dailyRate\":2800,\"active\":true}";
+        mvc.perform(post("/api/v1/vehicles").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andExpect(header().exists("Location"));
+    }
+
+    @Test
+    void duplicatePlateReturns409() throws Exception {
+        String body = "{\"plate\":\"TN01AA1000\",\"model\":\"Copy\",\"category\":\"SUV\",\"branch\":\"Chennai\",\"dailyRate\":2800,\"active\":true}";
+        mvc.perform(post("/api/v1/vehicles").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void invalidPlateReturns400ProblemDetail() throws Exception {
+        String body = "{\"plate\":\"tn01ab\",\"model\":\"Tata Nexon\",\"category\":\"SUV\",\"branch\":\"Chennai\",\"dailyRate\":2800,\"active\":true}";
+        mvc.perform(post("/api/v1/vehicles").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Validation failed"))
+                .andExpect(jsonPath("$.errors[0].field").value("plate"));
+    }
+
+    @Test
+    void quoteWithoutDaysReturns400() throws Exception {
+        mvc.perform(get("/api/v1/vehicles/1/quote")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deleteReturns204ThenGetReturns404() throws Exception {
+        mvc.perform(delete("/api/v1/vehicles/1")).andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/vehicles/1")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void patchChangesOnlySentFields() throws Exception {
+        mvc.perform(patch("/api/v1/vehicles/1").contentType(MediaType.APPLICATION_JSON).content("{\"dailyRate\":1900}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dailyRate").value(1900))
+                .andExpect(jsonPath("$.model").value("Maruti Swift"));
+    }
+
+    @Test
+    void maintenanceBlockCreateAndOverlap() throws Exception {
+        String first = "{\"startDate\":\"2026-12-20\",\"endDate\":\"2026-12-22\",\"reason\":\"Service\"}";
+        String clash = "{\"startDate\":\"2026-12-21\",\"endDate\":\"2026-12-25\",\"reason\":\"Tyres\"}";
+        mvc.perform(post("/api/v1/vehicles/1/maintenance-blocks").contentType(MediaType.APPLICATION_JSON).content(first))
+                .andExpect(status().isCreated())
+                .andExpect(header().exists("Location"));
+        mvc.perform(post("/api/v1/vehicles/1/maintenance-blocks").contentType(MediaType.APPLICATION_JSON).content(clash))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void quoteBeyondDevLimitIsRejected() throws Exception {
+        mvc.perform(get("/api/v1/vehicles/1/quote").param("days", "8")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void settingsShowDevValues() throws Exception {
+        mvc.perform(get("/api/v1/settings"))
+                .andExpect(jsonPath("$.activeProfiles[0]").value("dev"))
+                .andExpect(jsonPath("$.rental.maxBookingDays").value(7));
+    }
+}

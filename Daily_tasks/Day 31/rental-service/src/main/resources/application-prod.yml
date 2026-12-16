@@ -1,0 +1,26 @@
+server:
+  port: 8090
+
+rental:
+  max-booking-days: 30
+  late-fee-factor: 1.5
+  support-email: support@carrental.example
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.dharan.rentalservice: INFO
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
