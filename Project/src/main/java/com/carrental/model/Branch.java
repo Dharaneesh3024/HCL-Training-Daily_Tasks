@@ -5,10 +5,19 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 @Entity
+@Table(
+    name = "branch",
+    indexes = {
+        @Index(name = "idx_branch_city", columnList = "city"),
+        @Index(name = "idx_branch_name", columnList = "name")
+    }
+)
 public class Branch {
 
     @Id

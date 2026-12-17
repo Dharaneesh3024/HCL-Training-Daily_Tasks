@@ -89,7 +89,23 @@ public class CustomerService {
     }
 
     public Customer updateMyProfile(Customer updatedCustomer) {
-        Customer customer = getMyProfile();
+        String email = getLoggedInEmail();
+        Customer customer = customerRepository.findByEmail(email).orElse(null);
+
+        if (customer == null) {
+            if (customerRepository.existsByLicenseNumber(updatedCustomer.getLicenseNumber())) {
+                throw new IllegalArgumentException(
+                        "Duplicate license number found!! Kindly verify it.");
+            }
+            Customer newCustomer = new Customer();
+            newCustomer.setEmail(email);
+            newCustomer.setName(updatedCustomer.getName());
+            newCustomer.setPhone(updatedCustomer.getPhone());
+            newCustomer.setLicenseNumber(updatedCustomer.getLicenseNumber());
+            newCustomer.setLicenseExpiryDate(updatedCustomer.getLicenseExpiryDate());
+            newCustomer.setLicenseVerificationStatus("PENDING");
+            return customerRepository.save(newCustomer);
+        }
 
         boolean licenseChanged =
                 !customer.getLicenseNumber().equals(updatedCustomer.getLicenseNumber())
