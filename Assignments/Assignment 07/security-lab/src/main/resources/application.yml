@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: security-lab
+
+server:
+  port: 8080
+
+jwt:
+  secret: ${JWT_SECRET:test-only-secret-change-me-0123456789abcdef}
+  issuer: security-lab
+  access-minutes: 15
+  refresh-days: 7
