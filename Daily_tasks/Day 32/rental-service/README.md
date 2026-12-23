@@ -1,0 +1,156 @@
+# Rental Service
+
+First domain service for the car rental project, built with Spring Boot 3.3.5 and Java 17. It exposes the vehicle catalogue and rental quotes, with settings externalised per profile. Data is stored in MySQL through Spring Data JPA and the schema is created by Flyway migrations.
+
+## Starters
+
+- spring-boot-starter-web
+- spring-boot-starter-actuator
+- spring-boot-starter-validation
+- spring-boot-starter-data-jpa
+- flyway-core and flyway-mysql
+- mysql-connector-j (runtime)
+- spring-boot-devtools (runtime, optional)
+- spring-boot-configuration-processor (optional)
+- spring-boot-starter-test (test)
+
+## Project Structure
+
+    com.dharan.rentalservice
+        RentalServiceApplication
+        config       RentalProperties, OpenApiConfig
+        controller   VehicleController, MaintenanceController
+        exception    GlobalExceptionHandler
+        validation   ValidPlate, PlateValidator
+        service      VehicleService, MaintenanceService
+        repository   VehicleRepository, BranchRepository, MaintenanceBlockRepository
+        mapper       VehicleMapper
+        dto          VehicleRequest, VehiclePatch, VehicleResponse,
+                     MaintenanceBlockRequest, MaintenanceBlockResponse
+        model        Vehicle, Branch, MaintenanceBlock (JPA entities)
+
+    src/main/resources
+        application.yml
+        application-dev.yml
+        application-prod.yml
+        db/migration
+            V1__create_schema.sql
+            V2__add_vehicle_category.sql
+            V3__seed_data.sql
+
+    openapi.json
+    error-samples.md
+
+    postman
+        rental-service.postman_collection.json
+
+## Database
+
+| Setting | Value |
+|---------|-------|
+| Database | MySQL 8, schema rentaldb (created if missing) |
+| Credentials | DB_USERNAME and DB_PASSWORD environment variables, default root / root |
+| Connection URL | DB_URL environment variable overrides the default (used for prod) |
+| Schema management | Flyway, hibernate ddl-auto is validate |
+| Tests | schema rentaldb_test, each test rolls back |
+
+The schema comes from the Day 19 car rental design (branch, vehicle, maintenance_block).
+
+Migrations:
+
+- V1__create_schema.sql: branch, vehicle and maintenance_block tables with unique plate and branch name, rate check, date check (to_date after from_date) and foreign keys. Deleting a vehicle cascades to its maintenance blocks.
+- V2__add_vehicle_category.sql: adds the category column and an index on it.
+- V3__seed_data.sql: five branches, 24 vehicles (23 active) and six maintenance blocks.
+
+Flyway records applied migrations in flyway_schema_history, so they run once and data stays in MySQL across restarts.
+
+## Repositories
+
+- BranchRepository: findByNameIgnoreCase
+- VehicleRepository (JpaRepository):
+  - existsByPlateIgnoreCase and existsByPlateIgnoreCaseAndIdNot
+  - searchActive(category, branch), a JPQL @Query with join fetch and optional parameters, used by GET /api/v1/vehicles
+- MaintenanceBlockRepository:
+  - findByVehicleIdOrderByStartDate
+  - findByIdAndVehicleId
+  - existsByVehicleIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual, the overlap check
+
+Services run in transactions, entities stay internal and controllers return DTOs through VehicleMapper.
+
+## Externalised Settings
+
+Bound to the record RentalProperties with @ConfigurationProperties(prefix = "rental") and validated at startup.
+
+| Property | Meaning | dev | prod |
+|----------|---------|-----|------|
+| rental.max-booking-days | Longest booking allowed for a quote | 7 | 30 |
+| rental.late-fee-factor | Late fee multiplier on the daily rate | 1.0 | 1.5 |
+| rental.support-email | Contact shown when a booking is refused | dev-support@localhost | support@carrental.example |
+
+## Profiles
+
+| | dev | prod |
+|---|-----|------|
+| Port | 8080 | 8090 |
+| Actuator endpoints | health, info, env, configprops, beans, conditions, mappings | health, info |
+| Health details | always | never |
+| App log level | DEBUG | INFO |
+
+The default active profile is dev. Use --spring.profiles.active=prod or SPRING_PROFILES_ACTIVE=prod to switch.
+
+## Endpoints
+
+| Method | URL | Description | Status codes |
+|--------|-----|-------------|--------------|
+| GET | /api/v1/vehicles | Active vehicles, optional query category, branch | 200 |
+| GET | /api/v1/vehicles/{id} | One vehicle | 200, 404 |
+| POST | /api/v1/vehicles | Create a vehicle, Location header returned | 201, 400, 409, 422 |
+| PUT | /api/v1/vehicles/{id} | Replace a vehicle | 200, 400, 404, 409, 422 |
+| PATCH | /api/v1/vehicles/{id} | Change only the fields sent | 200, 400, 404, 409, 422 |
+| DELETE | /api/v1/vehicles/{id} | Delete a vehicle | 204, 404 |
+| GET | /api/v1/vehicles/{id}/maintenance-blocks | Maintenance blocks of a vehicle | 200, 404 |
+| POST | /api/v1/vehicles/{id}/maintenance-blocks | Block a vehicle for maintenance, Location header returned | 201, 400, 404, 409, 422 |
+| DELETE | /api/v1/vehicles/{id}/maintenance-blocks/{blockId} | Remove a block | 204, 404 |
+| GET | /api/v1/vehicles/{id}/quote?days=n | Rental amount and late fee per day | 200, 400, 404 |
+| GET | /api/v1/settings | Active profiles and bound rental settings | 200 |
+| GET | /actuator/health | Health status | 200 |
+
+The branch field takes a branch name such as Chennai Central, an unknown name returns 422. A repeated plate returns 409. A maintenance block that overlaps an existing one returns 409 and one whose end date is not after its start date returns 422. A booking length outside the profile limit returns 400.
+
+## API Documentation
+
+Documented with springdoc-openapi (OpenAPI 3.0).
+
+| What | Where |
+|------|-------|
+| Swagger UI | http://localhost:8080/swagger-ui.html |
+| Spec from the running app | http://localhost:8080/v3/api-docs |
+| Spec file | openapi.json |
+
+- Every endpoint has a summary, parameter descriptions and examples, and every response code it can return.
+- Request and response fields carry descriptions and examples through @Schema on the DTO records.
+- Error responses are shared components in OpenApiConfig (ValidationFailed, BadRequest, NotFound, Conflict and so on). Each has named problem detail examples and is referenced from the endpoints with @ApiResponse.
+- openapi.json passes openapi-spec-validator.
+- Swagger UI and the api-docs endpoint are switched off in the prod profile.
+
+## Validation and Errors
+
+- VehicleRequest and VehiclePatch: plate must match the registration format such as TN01AB1234 (custom @ValidPlate), model, category and branch must not be blank and have length limits, dailyRate between 1 and 100000 with at most two decimals. Length limits match the column sizes (model 50, branch 60).
+- MaintenanceBlockRequest: dates are required and must be valid ISO dates, reason must not be blank (max 100 characters).
+- GlobalExceptionHandler extends ResponseEntityExceptionHandler, so every error comes back as a ProblemDetail (application/problem+json) with an errors array of field and message for validation failures.
+- Malformed JSON, bad dates, wrong types and missing query parameters return 400. Business rules return 404, 409 or 422. An unexpected exception returns a generic 500 with no internal details.
+
+error-samples.md shows a sample body for each case.
+
+## Postman Collection
+
+postman/rental-service.postman_collection.json holds 36 requests with a status code test on each. The create request stores the new id from the Location header for the update and delete requests. The baseUrl variable is http://localhost:8080.
+
+## Auto-configuration Report
+
+Start the application with the --debug flag to print the conditions evaluation report (positive matches, negative matches, unconditional classes). In dev the same data is available at /actuator/conditions.
+
+## Git
+
+Branch: day-32-spring-data-jpa
+Commit: day-32: spring-data-jpa
