@@ -1,0 +1,20 @@
+server:
+  port: 8080
+
+rental:
+  max-booking-days: 7
+  late-fee-factor: 1.0
+  support-email: dev-support@localhost
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,env,configprops,beans,conditions,mappings
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.dharan.rentalservice: DEBUG
