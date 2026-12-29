@@ -1,0 +1,1634 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Rental Service API",
+    "description": "Vehicle catalogue, rental quotes, maintenance blocks and bookings for the car rental project. Errors are returned as problem details (application/problem+json).",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Vehicles"
+    },
+    {
+      "name": "Bookings",
+      "description": "Reserve a vehicle for a date range"
+    },
+    {
+      "name": "Branches"
+    },
+    {
+      "name": "Maintenance blocks",
+      "description": "Dates when a vehicle is taken out of service"
+    },
+    {
+      "name": "Settings"
+    }
+  ],
+  "paths": {
+    "/api/v1/vehicles": {
+      "get": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "List vehicles",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "A page of vehicles that match the filters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseVehicleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "description": "A page of active vehicles, narrowed by category and branch (ignoring case) and sorted by id, model, category, dailyRate or branch. Page size is 1 to 50.",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Vehicle category",
+            "schema": {
+              "type": "string"
+            },
+            "example": "SUV"
+          },
+          {
+            "name": "branch",
+            "in": "query",
+            "required": false,
+            "description": "Branch name",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Chennai Central"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, starting at 0",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            },
+            "example": 0
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "Vehicles per page",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "example": 10
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "description": "id, model, category, dailyRate or branch",
+            "schema": {
+              "type": "string",
+              "default": "id"
+            },
+            "example": "dailyRate"
+          },
+          {
+            "name": "dir",
+            "in": "query",
+            "required": false,
+            "description": "asc or desc",
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            },
+            "example": "asc"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Create a vehicle",
+        "operationId": "create",
+        "responses": {
+          "201": {
+            "description": "Vehicle created",
+            "headers": {
+              "Location": {
+                "description": "URL of the new resource",
+                "schema": {
+                  "type": "string",
+                  "example": "/api/v1/vehicles/6"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{id}": {
+      "get": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Get one vehicle",
+        "operationId": "get",
+        "responses": {
+          "200": {
+            "description": "The vehicle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "description": "Also returns inactive vehicles.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Vehicle id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Replace a vehicle",
+        "operationId": "update",
+        "responses": {
+          "200": {
+            "description": "The updated vehicle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "description": "All fields are required and replace the stored values.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Vehicle id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 6
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleRequest"
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Change part of a vehicle",
+        "operationId": "patch",
+        "responses": {
+          "200": {
+            "description": "The updated vehicle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "description": "Only the fields sent are changed, the rest stay as they are.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Vehicle id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 6
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehiclePatch"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Delete a vehicle",
+        "operationId": "delete",
+        "responses": {
+          "204": {
+            "description": "Vehicle deleted, no body"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Vehicle id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 6
+          }
+        ]
+      }
+    },
+    "/api/v1/vehicles/{id}/quote": {
+      "get": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Quote a rental",
+        "operationId": "quote",
+        "responses": {
+          "200": {
+            "description": "The quote",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "description": "Rental amount for the number of days, limited by the max booking days of the active profile.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Vehicle id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": true,
+            "description": "Number of days",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 3
+          }
+        ]
+      }
+    },
+    "/api/v1/vehicles/{vehicleId}/maintenance-blocks": {
+      "get": {
+        "tags": [
+          "Maintenance blocks"
+        ],
+        "summary": "List maintenance blocks of a vehicle",
+        "operationId": "list_1",
+        "responses": {
+          "200": {
+            "description": "Blocks sorted by start date",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MaintenanceBlockResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "Vehicle id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Maintenance blocks"
+        ],
+        "summary": "Block a vehicle for maintenance",
+        "operationId": "create_1",
+        "responses": {
+          "201": {
+            "description": "Block created",
+            "headers": {
+              "Location": {
+                "description": "URL of the new resource",
+                "schema": {
+                  "type": "string",
+                  "example": "/api/v1/vehicles/1/maintenance-blocks/1"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceBlockResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "Vehicle id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceBlockRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicleId}/maintenance-blocks/{blockId}": {
+      "delete": {
+        "tags": [
+          "Maintenance blocks"
+        ],
+        "summary": "Remove a maintenance block",
+        "operationId": "delete_1",
+        "responses": {
+          "204": {
+            "description": "Block removed, no body"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "Vehicle id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          },
+          {
+            "name": "blockId",
+            "in": "path",
+            "required": true,
+            "description": "Block id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          }
+        ]
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Show active settings",
+        "operationId": "settings",
+        "responses": {
+          "200": {
+            "description": "Profiles and settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object"
+                  }
+                },
+                "examples": {
+                  "dev": {
+                    "value": {
+                      "activeProfiles": [
+                        "dev"
+                      ],
+                      "rental": {
+                        "maxBookingDays": 7,
+                        "lateFeeFactor": 1.0,
+                        "supportEmail": "dev-support@localhost"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "description": "Active profiles and the rental settings bound from the profile file."
+      }
+    },
+    "/api/v1/branches": {
+      "get": {
+        "tags": [
+          "Branches"
+        ],
+        "summary": "List branches",
+        "operationId": "listBranches",
+        "responses": {
+          "200": {
+            "description": "All branches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BranchResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "description": "Every branch with the number of vehicles it owns, loaded with one query."
+      }
+    },
+    "/api/v1/vehicles/{vehicleId}/bookings": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "List the bookings of a vehicle",
+        "operationId": "listBookings",
+        "responses": {
+          "200": {
+            "description": "A page of bookings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseBookingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "description": "A page of bookings sorted by id, startDate or rentalAmount. Page size is 1 to 50.",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "Vehicle id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, starting at 0",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            },
+            "example": 0
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "Bookings per page",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "example": 10
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "description": "id, startDate or rentalAmount",
+            "schema": {
+              "type": "string",
+              "default": "id"
+            },
+            "example": "startDate"
+          },
+          {
+            "name": "dir",
+            "in": "query",
+            "required": false,
+            "description": "asc or desc",
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            },
+            "example": "asc"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Book a vehicle",
+        "operationId": "createBooking",
+        "responses": {
+          "201": {
+            "description": "Booking created",
+            "headers": {
+              "Location": {
+                "description": "URL of the new resource",
+                "schema": {
+                  "type": "string",
+                  "example": "/api/v1/vehicles/1/bookings/1"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "description": "Checks maintenance blocks and other bookings, then stores the booking. The vehicle row carries a version, so two requests for the same vehicle at the same moment cannot both succeed: the second gets 409.",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "Vehicle id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicleId}/bookings/{bookingId}/cancel": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Cancel a booking",
+        "operationId": "cancelBooking",
+        "responses": {
+          "200": {
+            "description": "The cancelled booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "description": "The dates become free again.",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "Vehicle id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          },
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "description": "Booking id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "about:blank"
+          },
+          "title": {
+            "type": "string",
+            "example": "Validation failed"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "example": 400
+          },
+          "detail": {
+            "type": "string",
+            "example": "Request has 1 invalid field(s)"
+          },
+          "instance": {
+            "type": "string",
+            "example": "/api/v1/vehicles"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldProblem"
+            }
+          }
+        }
+      },
+      "FieldProblem": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "plate"
+          },
+          "message": {
+            "type": "string",
+            "example": "must look like TN01AB1234"
+          }
+        }
+      },
+      "VehicleRequest": {
+        "required": [
+          "branch",
+          "category",
+          "dailyRate",
+          "model",
+          "plate"
+        ],
+        "type": "object",
+        "properties": {
+          "plate": {
+            "type": "string",
+            "description": "Registration plate",
+            "example": "TN09ZZ0001"
+          },
+          "model": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string",
+            "description": "Model name",
+            "example": "Tata Nexon"
+          },
+          "category": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string",
+            "description": "Hatchback, Sedan, SUV and so on",
+            "example": "SUV"
+          },
+          "branch": {
+            "maxLength": 60,
+            "minLength": 0,
+            "type": "string",
+            "description": "Branch the vehicle belongs to",
+            "example": "Chennai Central"
+          },
+          "dailyRate": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "number",
+            "description": "Rate per day in rupees",
+            "example": 2800
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Inactive vehicles are hidden from the list",
+            "example": true
+          }
+        }
+      },
+      "VehiclePatch": {
+        "type": "object",
+        "properties": {
+          "plate": {
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "New plate",
+            "example": "TN09ZZ0002"
+          },
+          "model": {
+            "maxLength": 50,
+            "minLength": 0,
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "New model",
+            "example": "Tata Punch"
+          },
+          "category": {
+            "maxLength": 30,
+            "minLength": 0,
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "New category",
+            "example": "SUV"
+          },
+          "branch": {
+            "maxLength": 60,
+            "minLength": 0,
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "New branch",
+            "example": "Madurai Anna Nagar"
+          },
+          "dailyRate": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "number",
+            "description": "New daily rate",
+            "example": 3100
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Show or hide the vehicle",
+            "example": false
+          }
+        }
+      },
+      "VehicleResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "example": 6
+          },
+          "plate": {
+            "type": "string",
+            "example": "TN09ZZ0001"
+          },
+          "model": {
+            "type": "string",
+            "example": "Tata Nexon"
+          },
+          "category": {
+            "type": "string",
+            "example": "SUV"
+          },
+          "branch": {
+            "type": "string",
+            "example": "Chennai Central"
+          },
+          "dailyRate": {
+            "type": "number",
+            "example": 2800
+          },
+          "active": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "days": {
+            "type": "integer",
+            "format": "int32",
+            "example": 3
+          },
+          "rentalAmount": {
+            "type": "number",
+            "description": "Daily rate times days",
+            "example": 5400
+          },
+          "lateFeePerDay": {
+            "type": "number",
+            "description": "Daily rate times the late fee factor of the active profile",
+            "example": 1800
+          }
+        }
+      },
+      "MaintenanceBlockRequest": {
+        "required": [
+          "endDate",
+          "reason",
+          "startDate"
+        ],
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "description": "First day of maintenance",
+            "example": "2026-12-20"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day of maintenance, after the start",
+            "example": "2026-12-22"
+          },
+          "reason": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string",
+            "description": "Why the vehicle is blocked",
+            "example": "Service"
+          }
+        }
+      },
+      "MaintenanceBlockResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "vehicleId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-20"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-22"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Service"
+          }
+        }
+      },
+      "PageResponseVehicleResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "example": 10
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 23
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "example": 3
+          }
+        }
+      },
+      "PageResponseBookingResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "example": 10
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          }
+        }
+      },
+      "BookingRequest": {
+        "required": [
+          "customerId",
+          "endDate",
+          "startDate"
+        ],
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Customer making the booking",
+            "example": 1
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Pick-up date",
+            "example": "2027-01-05"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Return date, after the pick-up date",
+            "example": "2027-01-08"
+          }
+        }
+      },
+      "BookingResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "vehicleId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "customerId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-05"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-08"
+          },
+          "status": {
+            "type": "string",
+            "example": "CONFIRMED"
+          },
+          "rentalAmount": {
+            "type": "number",
+            "description": "Daily rate times the number of days",
+            "example": 5400
+          }
+        }
+      },
+      "BranchResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Chennai Central"
+          },
+          "city": {
+            "type": "string",
+            "example": "Chennai"
+          },
+          "vehicleCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Vehicles that belong to the branch, active or not",
+            "example": 5
+          }
+        }
+      }
+    },
+    "responses": {
+      "ValidationFailed": {
+        "description": "Validation failed or the body could not be read",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "Invalid field": {
+                "summary": "Invalid field",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Validation failed",
+                  "status": 400,
+                  "detail": "Request has 1 invalid field(s)",
+                  "instance": "/api/v1/vehicles",
+                  "errors": [
+                    {
+                      "field": "plate",
+                      "message": "must look like TN01AB1234"
+                    }
+                  ]
+                }
+              },
+              "Malformed body": {
+                "summary": "Malformed body",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "Failed to read request",
+                  "instance": "/api/v1/vehicles"
+                }
+              }
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "A path or query value is missing, has the wrong type or breaks a limit",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "Wrong type": {
+                "summary": "Wrong type",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "Failed to convert 'id' with value: 'abc'",
+                  "instance": "/api/v1/vehicles/abc"
+                }
+              },
+              "Booking too long": {
+                "summary": "Booking too long",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "Choose 1 to 7 days or contact dev-support@localhost",
+                  "instance": "/api/v1/vehicles/1/quote"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "Missing vehicle": {
+                "summary": "Missing vehicle",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "No vehicle with id 99",
+                  "instance": "/api/v1/vehicles/99"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "The request conflicts with existing data",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "Duplicate plate": {
+                "summary": "Duplicate plate",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Plate TN01AA1000 already exists",
+                  "instance": "/api/v1/vehicles"
+                }
+              },
+              "Overlapping block": {
+                "summary": "Overlapping block",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Dates overlap an existing maintenance block",
+                  "instance": "/api/v1/vehicles/1/maintenance-blocks"
+                }
+              },
+              "Already booked": {
+                "summary": "Conflict",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Vehicle is already booked on those dates",
+                  "instance": "/api/v1/vehicles/1/bookings"
+                }
+              },
+              "Concurrent booking": {
+                "summary": "Conflict",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "The vehicle was changed by another request, please retry",
+                  "instance": "/api/v1/vehicles/1/bookings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "The data is valid but breaks a business rule",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "Unknown branch": {
+                "summary": "Unknown branch",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "No branch named Nowhere",
+                  "instance": "/api/v1/vehicles"
+                }
+              },
+              "End not after start": {
+                "summary": "End not after start",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "End date must be after start date",
+                  "instance": "/api/v1/vehicles/1/maintenance-blocks"
+                }
+              }
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Unexpected server error",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "Unexpected": {
+                "summary": "Unexpected",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Internal server error",
+                  "status": 500,
+                  "detail": "Something went wrong on the server",
+                  "instance": "/api/v1/vehicles"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing, invalid or expired access token",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "example": {
+                "value": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "A valid access token is required to access this resource",
+                  "instance": "/api/v1/vehicles"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The role is not allowed to do this",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "example": {
+                "value": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "You do not have permission to perform this action",
+                  "instance": "/api/v1/vehicles"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}

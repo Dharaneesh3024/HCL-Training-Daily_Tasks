@@ -1,0 +1,56 @@
+sequenceDiagram
+    autonumber
+    actor Client
+    participant Filter as JwtAuthenticationFilter
+    participant Auth as Auth Service (/api/auth)
+    participant DB as MySQL (authdb)
+    participant Rental as Rental Service (/api/v1)
+
+    rect rgb(240, 248, 255)
+        Note over Client,DB: 1. Login (short-lived access + refresh token)
+        Client->>Auth: POST /api/auth/login (username, password)
+        Auth->>DB: Load user & verify BCrypt hash
+        Auth->>DB: Save SHA-256 hash of refresh token
+        Auth-->>Client: 200 OK (accessToken 5m, refreshToken 7d, Bearer)
+    end
+
+    rect rgb(240, 255, 240)
+        Note over Client,Rental: 2. Authenticated request (OncePerRequestFilter + ownership check)
+        Client->>Filter: GET /api/auth/me (Authorization: Bearer accessToken)
+        Filter->>Filter: Verify HS256 signature, exp, token_type=access
+        Filter->>DB: Check jti not in revoked_tokens
+        Filter->>Auth: Set SecurityContext & forward
+        Auth-->>Client: 200 OK (UserResponse)
+
+        Client->>Rental: GET /api/v1/customers/1/bookings (Bearer accessToken)
+        Rental->>Rental: Verify JWT signature & exp
+        Rental->>Rental: @bookingAccess.ownsCustomer(1)
+        Rental-->>Client: 200 OK (own bookings) / 403 Forbidden (other customer)
+    end
+
+    rect rgb(255, 245, 238)
+        Note over Client,Filter: 3. Tampered or expired token
+        Client->>Filter: GET /api/auth/me (tampered or expired JWT)
+        Filter-->>Client: 401 Unauthorized (application/problem+json)
+    end
+
+    rect rgb(245, 240, 255)
+        Note over Client,DB: 4. Refresh with rotation
+        Client->>Auth: POST /api/auth/refresh (refreshToken)
+        Auth->>Auth: Verify HS256 signature, exp, token_type=refresh
+        Auth->>DB: Lookup SHA-256 hash (must exist, not revoked, not expired)
+        Auth->>DB: Mark old refresh token revoked & save new hash
+        Auth-->>Client: 200 OK (new accessToken 5m, new refreshToken 7d)
+    end
+
+    rect rgb(255, 240, 245)
+        Note over Client,DB: 5. Logout via revocation list
+        Client->>Auth: POST /api/auth/logout (Bearer accessToken, refreshToken)
+        Auth->>DB: Insert access token jti into revoked_tokens
+        Auth->>DB: Mark refresh token revoked
+        Auth-->>Client: 204 No Content
+
+        Client->>Filter: GET /api/auth/me (revoked accessToken)
+        Filter->>DB: jti found in revoked_tokens
+        Filter-->>Client: 401 Unauthorized
+    end
