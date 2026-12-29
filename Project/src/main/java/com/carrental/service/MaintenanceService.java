@@ -68,7 +68,10 @@ public class MaintenanceService {
         maintenance.setStartDate(startDate);
         maintenance.setEndDate(endDate);
         maintenance.setDescription(request.getDescription());
-        return maintenanceRepository.save(maintenance);
+        Maintenance saved = maintenanceRepository.save(maintenance);
+        log.info("Maintenance scheduled: maintenanceId={} carId={} startDate={} endDate={}",
+                saved.getId(), car.getId(), startDate, endDate);
+        return saved;
     }
 
     public List<Maintenance> getAllMaintenance() {
@@ -87,6 +90,7 @@ public class MaintenanceService {
     public void removeMaintenance(int id) {
         if (maintenanceRepository.existsById(id)) {
             maintenanceRepository.deleteById(id);
+            log.info("Maintenance deleted: maintenanceId={}", id);
         } else {
             throw new MaintenanceNotFoundException("Maintenance not found");
         }
@@ -117,6 +121,9 @@ public class MaintenanceService {
         maintenance.setStartDate(startDate);
         maintenance.setEndDate(endDate);
         maintenance.setDescription(request.getDescription());
-        return maintenanceRepository.save(maintenance);
+        Maintenance saved = maintenanceRepository.save(maintenance);
+        log.info("Maintenance updated: maintenanceId={} carId={} startDate={} endDate={}",
+                saved.getId(), car.getId(), startDate, endDate);
+        return saved;
     }
 }

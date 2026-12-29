@@ -35,6 +35,10 @@ public class SecurityConfig {
 
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
+                // Monitoring (Actuator)
+                .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                .requestMatchers("/actuator/**").hasRole("ADMIN")
+
                 // Branch management
                 .requestMatchers(HttpMethod.GET, "/api/branches/**")
                     .hasAnyRole("CUSTOMER", "STAFF", "ADMIN")

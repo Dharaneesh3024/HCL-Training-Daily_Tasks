@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,8 @@ import com.carrental.repository.RentalRepository;
 
 @Service
 public class CarService {
+
+    private static final Logger log = LoggerFactory.getLogger(CarService.class);
 
     private final CarRepository carRepository;
     private final RentalRepository rentalRepository;
@@ -68,7 +72,10 @@ public class CarService {
 
     public Car addCar(Car car) {
         car.setBranch(resolveBranch(car.getBranch()));
-        return carRepository.save(car);
+        Car saved = carRepository.save(car);
+        log.info("Car created: carId={} branchId={}",
+                saved.getId(), saved.getBranch() != null ? saved.getBranch().getId() : null);
+        return saved;
     }
 
     public Car updateCar(int id, Car updatedCar) {
@@ -80,7 +87,10 @@ public class CarService {
         if (updatedCar.getBranch() != null) {
             existingCar.setBranch(resolveBranch(updatedCar.getBranch()));
         }
-        return carRepository.save(existingCar);
+        Car saved = carRepository.save(existingCar);
+        log.info("Car updated: carId={} branchId={}",
+                saved.getId(), saved.getBranch() != null ? saved.getBranch().getId() : null);
+        return saved;
     }
 
     public Car assignCarToBranch(int carId, int branchId) {
@@ -88,7 +98,9 @@ public class CarService {
         Branch branch = branchRepository.findById(branchId)
                 .orElseThrow(() -> new BranchNotFoundException("Branch not found with id: " + branchId));
         car.setBranch(branch);
-        return carRepository.save(car);
+        Car saved = carRepository.save(car);
+        log.info("Car assigned to branch: carId={} branchId={}", saved.getId(), branchId);
+        return saved;
     }
 
     public Car getCar(int id) {
@@ -170,8 +182,10 @@ public class CarService {
         carRepository.findById(carId)
                 .orElseThrow(() -> new CarNotFoundException("The requested car not found"));
         if (rentalRepository.existsByCarId(carId)) {
+            log.warn("Car deletion rejected: carId={} is linked to rentals", carId);
             throw new IllegalArgumentException("Car is associated with rental,so cannot be deleted");
         }
         carRepository.deleteById(carId);
+        log.info("Car deleted: carId={}", carId);
     }
 }

@@ -7,6 +7,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -37,6 +39,8 @@ import com.carrental.repository.RentalRepository;
 
 @Service
 public class RentalService {
+
+    private static final Logger log = LoggerFactory.getLogger(RentalService.class);
 
     public static final double LATE_FEE_MULTIPLIER = 1.5;
     public static final double FUEL_CHARGE_PER_PERCENT = 5.0;
@@ -147,7 +151,10 @@ public class RentalService {
         double baseAmount = round2(days * car.getPricePerDay());
 
         Rental rental = new Rental(customer, car, startDate, endDate, baseAmount, "ACTIVE");
-        return rentalRepository.save(rental);
+        Rental saved = rentalRepository.save(rental);
+        log.info("Rental created: rentalId={} carId={} days={} baseAmount={}",
+                saved.getId(), carId, days, baseAmount);
+        return saved;
     }
 
     public Rental returnCar(int rentalId, double extraCharges,
@@ -226,7 +233,10 @@ public class RentalService {
         rental.setReturnInspectedBy(getLoggedInEmail());
         rental.setReturnInspectedAt(LocalDateTime.now());
 
-        return rentalRepository.save(rental);
+        Rental saved = rentalRepository.save(rental);
+        log.info("Rental returned: rentalId={} lateFee={} fuelCharge={} damageCharge={} extraCharges={} totalAmount={}",
+                saved.getId(), lateFee, fuelCharge, damageCharge, totalExtra, saved.getTotalAmount());
+        return saved;
     }
 
     public Rental cancelRental(int rentalId) {
@@ -240,7 +250,9 @@ public class RentalService {
         }
 
         rental.setStatus("CANCELLED");
-        return rentalRepository.save(rental);
+        Rental saved = rentalRepository.save(rental);
+        log.info("Rental cancelled: rentalId={}", saved.getId());
+        return saved;
     }
 
     public Rental getRental(int rentalId) {
@@ -406,7 +418,10 @@ public class RentalService {
         rental.setPickupInspectedBy(getLoggedInEmail());
         rental.setPickupInspectedAt(LocalDateTime.now());
 
-        return rentalRepository.save(rental);
+        Rental saved = rentalRepository.save(rental);
+        log.info("Pickup inspection recorded: rentalId={} odometer={} fuelLevel={}",
+                saved.getId(), saved.getPickupOdometer(), saved.getPickupFuelLevel());
+        return saved;
     }
 
     public void deleteRental(int rentalId) {

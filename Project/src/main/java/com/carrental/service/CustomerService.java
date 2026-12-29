@@ -53,9 +53,8 @@ public class CustomerService {
     }
 
     public Customer addCustomer(Customer customer) {
-        log.info("Adding customer: {}", customer.getName());
-
         if (customerRepository.existsByLicenseNumber(customer.getLicenseNumber())) {
+            log.warn("Customer creation rejected: duplicate licence number");
             throw new IllegalArgumentException(
                     "Duplicate license number found!! Kindly verify it.");
         }
@@ -63,7 +62,10 @@ public class CustomerService {
             customer.setLicenseVerificationStatus("PENDING");
         }
 
-        return customerRepository.save(customer);
+        Customer saved = customerRepository.save(customer);
+        log.info("Customer created: customerId={} licenseStatus={}",
+                saved.getId(), saved.getLicenseVerificationStatus());
+        return saved;
     }
 
     public List<Customer> getCustomers() {
@@ -131,7 +133,10 @@ public class CustomerService {
             customer.setLicenseVerificationNotes(null);
         }
 
-        return customerRepository.save(customer);
+        Customer saved = customerRepository.save(customer);
+        log.info("Customer profile updated: customerId={} licenseStatus={}",
+                saved.getId(), saved.getLicenseVerificationStatus());
+        return saved;
     }
 
     public Customer uploadMyLicense(MultipartFile file) {
@@ -170,7 +175,10 @@ public class CustomerService {
             customer.setLicenseVerifiedBy(null);
             customer.setLicenseVerificationNotes(null);
 
-            return customerRepository.save(customer);
+            Customer saved = customerRepository.save(customer);
+            log.info("Licence document uploaded: customerId={} extension={} sizeBytes={}",
+                    saved.getId(), extension, file.getSize());
+            return saved;
         } catch (IOException ex) {
             throw new IllegalStateException("Failed to store license document", ex);
         }
@@ -200,7 +208,9 @@ public class CustomerService {
         customer.setLicenseVerifiedBy(getLoggedInEmail());
         customer.setLicenseVerifiedAt(LocalDateTime.now());
 
-        return customerRepository.save(customer);
+        Customer saved = customerRepository.save(customer);
+        log.info("Licence verification updated: customerId={} status={}", saved.getId(), normalizedStatus);
+        return saved;
     }
 
     public void deleteCustomer(int id) {

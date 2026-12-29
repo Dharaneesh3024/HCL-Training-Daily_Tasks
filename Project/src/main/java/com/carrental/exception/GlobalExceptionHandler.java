@@ -21,27 +21,32 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CarNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String,String> handleCarNotFound(CarNotFoundException ex) {
+        logger.warn("Resource not found: {}", ex.getMessage());
         return Map.of("message",ex.getMessage());
     }
     @ExceptionHandler(BranchNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String,String> handleBranchNotFound(BranchNotFoundException ex) {
+        logger.warn("Resource not found: {}", ex.getMessage());
         return Map.of("message",ex.getMessage());
     }
     @ExceptionHandler(RentalNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String,String> handleRentalNotFound(RentalNotFoundException ex) {
+        logger.warn("Resource not found: {}", ex.getMessage());
     	return Map.of("message",ex.getMessage());
     }
     @ExceptionHandler(CarNotAvailableException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public Map<String,String> handleRentalNotFound(CarNotAvailableException ex) {
+        logger.warn("Booking conflict: {}", ex.getMessage());
     	return Map.of("message",ex.getMessage());
     }
     
     @ExceptionHandler(CustomerNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String,String> handleCustomerNotFound(CustomerNotFoundException ex) {
+        logger.warn("Resource not found: {}", ex.getMessage());
     	return Map.of("message",ex.getMessage());
     }
     
@@ -63,21 +68,25 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaintenanceNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String,String> handleMaintenanceNotFound(MaintenanceNotFoundException ex) {
+        logger.warn("Resource not found: {}", ex.getMessage());
     	return Map.of("message",ex.getMessage());
     }
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String,String> handleIllegalArgument(IllegalArgumentException ex) {
+        logger.warn("Bad request: {}", ex.getMessage());
     	return Map.of("message",ex.getMessage());
     }
     @ExceptionHandler(LicenseValidationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String,String> handleLicenseValidation(LicenseValidationException ex) {
+        logger.warn("Licence validation failed: {}", ex.getMessage());
     	return Map.of("message",ex.getMessage());
     }
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public Map<String,String> handleAccessDenied(AccessDeniedException ex) {
+        logger.warn("Access denied: {}", ex.getMessage());
     	return Map.of("message",ex.getMessage());
     }
     @ExceptionHandler(Exception.class)
